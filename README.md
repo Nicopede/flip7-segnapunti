@@ -1,6 +1,6 @@
 # Segnapunti Flip 7
 
-Web app per segnare i punti del gioco di carte Flip 7. Si installa dal browser e funziona senza internet.
+Web app per segnare i punti del gioco di carte Flip 7, versione classica, Vengeance e Brutale. Si installa dal browser e funziona senza internet.
 
 - **Android (Chrome):** menu ⋮, poi "Installa app" o "Aggiungi a schermata Home".
 - **iPhone (Safari):** Condividi, poi "Aggiungi alla schermata Home".

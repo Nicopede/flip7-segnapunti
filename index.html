@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Segnapunti Flip 7</title>
+<meta name="description" content="Segnapunti per il gioco di carte Flip 7, installabile sul telefono e utilizzabile senza internet.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Segnapunti 7">
+<meta name="theme-color" content="#ffd23f" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#2a1140" media="(prefers-color-scheme:dark)">
+<style>
+@font-face{font-family:"Lilita One";src:url(lilita.woff2);font-display:swap}
+@font-face{font-family:Nunito;font-weight:600;src:url(nunito600.woff2);font-display:swap}
+@font-face{font-family:Nunito;font-weight:800;src:url(nunito800.woff2);font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#2a1140);--ink:light-dark(#2a1140,#fff3d0);--pan:light-dark(#fffaf0,#3b1d57);--red:#d3222a;--line:light-dark(#2a114033,#fff3d033)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);background:var(--bg);color:var(--ink);font:600 16px/1.4 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.n{font-family:"Lilita One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:34px}h2{font-size:26px}p{margin:0}
+main,header{max-width:760px;margin:auto;padding-inline:16px}
+button,input{font:inherit;color:inherit;min-height:44px;border-radius:12px;border:2px solid var(--ink);background:var(--pan);padding:6px 14px}
+button{cursor:pointer;font-weight:800}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #1769ff;outline-offset:2px}
+.go{background:var(--red);color:#fff;border-color:var(--red);font-size:18px;min-height:54px;width:100%}
+.scroll{overflow-x:auto}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:18px 14px}
+header div{flex:1 1 190px}
+#win{background:var(--red);color:#fff;border-radius:18px;padding:18px;margin-bottom:12px;text-align:center}
+#win .n{font-size:36px}
+#list{display:grid;gap:8px}
+.p{position:relative;display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;border:0;border-radius:18px;padding:8px 12px 8px 8px;color:#2a1140;overflow:hidden;background:var(--c)}
+.p:disabled{opacity:1}
+.p i{position:absolute;inset:0 auto 0 0;background:#ffffff70;transition:width .4s}
+.p>span{position:relative}
+.card{background:#fff;border-radius:9px;height:76px;display:grid;place-items:center;font-size:30px;box-shadow:0 3px 0 #2a114040}
+.nm{font-size:20px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}.nm small{display:block;font-size:14px;font-weight:600;margin-top:3px}
+.rd{background:#2a1140;color:#fff;border-radius:10px;padding:8px 12px;font-size:20px;text-align:center}
+.rd.no{background:none;color:#2a1140;box-shadow:inset 0 0 0 2px #2a1140;font:800 15px Nunito,sans-serif}
+.act{position:sticky;bottom:0;background:var(--bg);padding-block:12px max(12px,env(safe-area-inset-bottom))}
+</style>
+<header><div><h1>Flip 7</h1><p id="sub"></p></div><button id="bp">Giocatori</button><button id="bn">Nuova partita</button></header>
+<main>
+<section id="win" aria-live="polite" hidden><p class="n" id="wn"></p><p id="wt"></p></section>
+<section id="list" aria-label="Classifica"></section>
+<div class="act"><button class="go" id="close"></button></div>
+<style>
+#hist{padding-block:16px 40px}#hist p{margin:4px 0 10px}
+table{border-collapse:collapse}th,td{border-bottom:1px solid var(--line);padding:2px 4px;text-align:center}
+th{font-size:14px}th.name{text-align:left;position:sticky;left:0;background:var(--bg);width:120px;min-width:120px;z-index:1}
+td button{border:0;background:none;min-width:44px;padding:0}
+#undo,#ib{margin-top:12px}#inst{padding-bottom:32px}#rev{padding-bottom:28px;font-size:14px}
+</style>
+<section id="hist"><h2>Round giocati</h2><p id="hp"></p><div class="scroll"><table id="tb"></table></div><button id="undo">Riapri l’ultimo round</button></section>
+<section id="inst" hidden><h2>Installa sul telefono</h2><p id="it"></p><button id="ib" hidden>Installa l’app</button></section>
+<p id="rev">rev 1</p>
+</main>
+<style>
+dialog{width:min(480px,100%);max-width:100%;max-height:96dvh;margin:auto auto 0;border:0;border-radius:22px 22px 0 0;background:var(--pan);color:var(--ink);padding:18px 16px max(20px,env(safe-area-inset-bottom));overflow:auto}
+dialog::backdrop{background:#1a082ab0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.top .n{font-size:44px;color:light-dark(#d3222a,#ffd23f)}
+.g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:10px}.g.m{grid-template-columns:repeat(6,minmax(0,1fr))}
+.g button{padding:0;height:56px;font:400 22px "Lilita One",Impact,sans-serif;background:#fff;color:#2a1140;border-color:#2a114055}
+.g.m button{height:46px;background:#ffd23f}
+.g button[aria-pressed=true]{background:#d3222a;color:#fff;border-color:#d3222a}
+#msg{min-height:24px;font-size:15px}
+.row{display:flex;gap:8px;margin-top:10px;align-items:center}.row>*{flex:1}.row input{width:100%}.row .x{flex:none}
+</style>
+<dialog id="ed" aria-labelledby="en"><div class="top"><h2 id="en"></h2><span class="n" id="et"></span></div>
+<div class="g" id="gc"></div><div class="g m" id="gm"></div><p id="msg"></p>
+<div class="row"><label for="man">Oppure scrivi i punti</label><input id="man" type="number" inputmode="numeric" min="0" max="200"></div>
+<div class="row"><button id="bust">Sballato: 0</button><button id="clr">Azzera</button></div>
+<div class="row"><button id="can">Annulla</button><button class="go" id="ok">Salva</button></div></dialog>
+<dialog id="pl" aria-labelledby="pt"><div class="top"><h2 id="pt">Giocatori</h2><button id="pc">Fatto</button></div><div id="pr"></div>
+<form class="row" id="pf"><input id="nw" aria-label="Nuovo giocatore" placeholder="Nuovo giocatore" maxlength="24"><button class="x">Aggiungi</button></form>
+<div class="row"><label for="tg">Punti per vincere</label><input id="tg" type="number" inputmode="numeric" min="1"></div></dialog>
+<dialog id="cf" aria-labelledby="ct"><h2 id="ct"></h2><p id="cd" style="margin-top:8px"></p><div class="row"><button id="cn">Annulla</button><button class="go" id="cy"></button></div></dialog>
+<script>{
+const $=i=>document.getElementById(i),K='segnapunti-flip7-v1',COL=['#ff9384','#8fd0ff','#8be0c0','#f9a8dc','#c9b6ff','#ffb25e'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),MOD=['x2',2,4,6,8,10];
+const fresh=()=>({t:200,next:1,players:[],rounds:[],cur:{}});
+let S,E=null,yes=null;
+const pts=e=>!e?0:e.b?0:e.v!=null?e.v:e.c.reduce((a,b)=>a+b,0)*(e.m.includes('x2')?2:1)+e.m.reduce((a,b)=>a+(b==='x2'?0:b),0)+(e.c.length===7?15:0);
+const tot=p=>S.rounds.reduce((a,r)=>a+pts(r[p.id]),0);
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch{}};
+const winner=()=>{const r=S.players.map(p=>({p,s:tot(p)})).sort((a,b)=>b.s-a.s);return r[0]&&r[0].s>=S.t&&r[0].s!==r[1]?.s?r[0]:null};
+function draw(){
+  save();
+  const T=S.players.map(tot),max=Math.max(0,...T),w=winner(),miss=S.players.filter(p=>!S.cur[p.id]).length;
+  $('sub').textContent=w?'Partita finita':`Round ${S.rounds.length+1}, si vince a ${S.t}`;
+  $('win').hidden=!w;
+  if(w){$('wn').textContent=`Vince ${w.p.n}!`;$('wt').textContent=`${w.s} punti in ${S.rounds.length} round`}
+  $('list').innerHTML=S.players.map((p,i)=>{const e=S.cur[p.id],pos=1+T.filter(x=>x>T[i]).length;
+    return `<button class="p" data-p="${p.id}" style="--c:${COL[(p.id-1)%6]}" ${w?'disabled':''}><i style="width:${Math.min(100,T[i]/S.t*100)}%"></i><span class="card n">${T[i]}</span><span class="nm">${esc(p.n)}<small>${max?pos+'° posto, ':''}${T[i]>=S.t?'traguardo raggiunto':'mancano '+(S.t-T[i])}${p.w?`<br>Partite vinte: ${p.w}`:''}</small></span>${w?'<span></span>':e?`<span class="rd n">${e.b?'Sballato':'+'+pts(e)}</span>`:'<span class="rd no">Segna</span>'}</button>`}).join('');
+  $('close').textContent=w?'Gioca un’altra partita':!S.players.length?'Aggiungi i giocatori':miss?`Mancano ${miss} giocator${miss>1?'i':'e'}`:`Chiudi il round ${S.rounds.length+1}`;
+  $('close').disabled=!w&&miss>0;
+  const n=S.rounds.length;
+  $('hp').textContent=n?'Tocca un punteggio per correggerlo.':'Qui compaiono i punti di ogni round appena lo chiudi.';
+  $('undo').hidden=!n;
+  $('tb').innerHTML=n?`<tr><th class="name">Giocatore</th>${S.rounds.map((_,i)=>`<th>${n-i}</th>`).join('')}</tr>`+S.players.map(p=>`<tr><th class="name">${esc(p.n)}</th>${S.rounds.map((_,i)=>{const r=n-1-i,e=S.rounds[r][p.id];return `<td><button data-p="${p.id}" data-r="${r}" aria-label="${esc(p.n)}, round ${r+1}">${e?pts(e):'–'}</button></td>`}).join('')}</tr>`).join(''):'';
+}
+$('gc').innerHTML=[...Array(13).keys()].map(i=>`<button data-c="${i}">${i}</button>`).join('');
+$('gm').innerHTML=MOD.map(m=>`<button data-m="${m}">${m==='x2'?'×2':'+'+m}</button>`).join('');
+function ed(){
+  const e=E.e,any=e.c.length||e.m.length||e.v!=null||e.b;
+  $('en').textContent=S.players.find(p=>p.id===E.p)?.n||'';$('et').textContent=pts(e);
+  for(const b of $('gc').children){const on=e.c.includes(+b.dataset.c);b.setAttribute('aria-pressed',on);b.disabled=!on&&e.c.length>6}
+  for(const b of $('gm').children)b.setAttribute('aria-pressed',e.m.map(String).includes(b.dataset.m));
+  $('msg').textContent=e.b?'Sballato: zero punti.':e.v!=null?'Punteggio scritto a mano.':e.c.length===7?'Flip 7! Bonus di 15 punti incluso.':e.c.length?`${e.c.length} cart${e.c.length>1?'e':'a'} numero su 7`:'Tocca le carte che ha davanti.';
+  $('ok').disabled=!any;
+}
+function open(p,r){const o=r==null?S.cur[p]:S.rounds[r][p];E={p,r,e:o?JSON.parse(JSON.stringify(o)):{c:[],m:[],v:null,b:0}};$('man').value=E.e.v??'';ed();$('ed').showModal()}
+function put(){(E.r==null?S.cur:S.rounds[E.r])[E.p]=E.e;$('ed').close();draw()}
+const tog=(a,x)=>a.includes(x)?a.filter(y=>y!==x):[...a,x];
+$('gc').onclick=$('gm').onclick=v=>{const b=v.target.closest('button');if(!b)return;const e=E.e;e.v=null;e.b=0;$('man').value='';
+  if(b.dataset.c)e.c=tog(e.c,+b.dataset.c);else e.m=tog(e.m,b.dataset.m==='x2'?'x2':+b.dataset.m);ed()};
+$('man').oninput=()=>{const x=$('man').value;E.e={c:[],m:[],b:0,v:x===''?null:Math.max(0,Math.round(+x)||0)};ed()};
+$('man').onkeydown=v=>{if(v.key==='Enter'&&!$('ok').disabled)put()};
+$('bust').onclick=()=>{E.e={c:[],m:[],v:null,b:1};put()};
+$('clr').onclick=()=>{if(E.r==null){delete S.cur[E.p];draw()}E.e={c:[],m:[],v:null,b:0};$('man').value='';ed()};
+$('can').onclick=()=>$('ed').close();$('ok').onclick=put;
+$('list').onclick=$('tb').onclick=v=>{const b=v.target.closest('[data-p]');if(b)open(+b.dataset.p,b.dataset.r==null?null:+b.dataset.r)};
+function ask(t,d,y,f){$('ct').textContent=t;$('cd').textContent=d;$('cy').textContent=y;yes=f;$('cf').showModal()}
+$('cn').onclick=()=>$('cf').close();$('cy').onclick=()=>{$('cf').close();yes?.()};
+function again(){const w=winner();if(w)w.p.w++;S.rounds=[];S.cur={};draw();scrollTo(0,0)}
+$('close').onclick=()=>{if(!S.players.length)return $('bp').click();if(winner())return again();S.rounds.push(S.cur);S.cur={};draw();scrollTo(0,0)};
+$('bn').onclick=()=>winner()||!S.rounds.length&&!Object.keys(S.cur).length?again():ask('Ricominciare da zero?','I punti di questa partita vengono cancellati. I giocatori restano.','Nuova partita',again);
+$('undo').onclick=()=>{const f=()=>{S.cur=S.rounds.pop();draw();scrollTo(0,0)};Object.keys(S.cur).length?ask('Riaprire l’ultimo round?','I punti già segnati nel round in corso vengono cancellati.','Riapri',f):f()};
+function pl(){$('pr').innerHTML=S.players.map(p=>`<div class="row"><input id="pn${p.id}" data-i="${p.id}" aria-label="Nome" maxlength="24" value="${esc(p.n)}"><button class="x" data-d="${p.id}" aria-label="Togli ${esc(p.n)}">Togli</button></div>`).join('');$('tg').value=S.t}
+$('bp').onclick=()=>{pl();$('pl').showModal()};$('pc').onclick=()=>$('pl').close();
+$('pr').onchange=v=>{const p=S.players.find(p=>p.id===+v.target.dataset.i),n=v.target.value.trim();if(p&&n)p.n=n;else if(p)v.target.value=p.n;draw()};
+$('pr').onclick=v=>{const d=+v.target.dataset.d;if(!d)return;const p=S.players.find(p=>p.id===d);
+  ask(`Togliere ${p.n}?`,'Spariscono anche i suoi punti.','Togli',()=>{S.players=S.players.filter(x=>x.id!==d);delete S.cur[d];for(const r of S.rounds)delete r[d];pl();draw()})};
+$('pf').onsubmit=v=>{v.preventDefault();const n=$('nw').value.trim();if(!n)return;S.players.push({id:S.next++,n,w:0});$('nw').value='';pl();draw()};
+$('tg').onchange=()=>{const t=Math.round(+$('tg').value);if(t>0)S.t=t;$('tg').value=S.t;draw()};
+let s0;try{s0=JSON.parse(localStorage.getItem(K))}catch{}
+S=s0?.players?s0:fresh();draw();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const app=matchMedia('(display-mode:standalone)').matches||navigator.standalone,ios=/iPhone|iPad/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+let ip;
+if(!app&&(ios||/Android/.test(navigator.userAgent))){$('inst').hidden=false;$('it').textContent=ios?'Apri questa pagina in Safari, tocca Condividi e poi “Aggiungi alla schermata Home”.':'Dal menu ⋮ di Chrome scegli “Installa app” o “Aggiungi a schermata Home”.'}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;if(!$('inst').hidden)$('ib').hidden=false});
+$('ib').onclick=()=>{ip?.prompt();$('ib').hidden=true};
+addEventListener('appinstalled',()=>$('inst').hidden=true);
+}</script></body></html>
